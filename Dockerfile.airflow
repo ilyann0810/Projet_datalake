@@ -1,0 +1,15 @@
+# Image Airflow + dépendances runtime du pipeline VélibLake.
+# On n'installe QUE ce dont le DAG a besoin (pas numba : réservé à /ingest_fast).
+FROM apache/airflow:2.9.3-python3.11
+
+RUN pip install --no-cache-dir \
+    requests>=2.31 \
+    python-dotenv>=1.0 \
+    "boto3>=1.34" \
+    "mysql-connector-python>=8.3" \
+    "elasticsearch>=8.11,<9" \
+    "pandas>=2.1" \
+    "numpy>=1.26" \
+    "h3>=4.0" \
+    "scikit-learn>=1.4" \
+    "xgboost>=2.0"

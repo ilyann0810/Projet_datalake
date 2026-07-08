@@ -1,0 +1,89 @@
+# Airflow (LocalExecutor + Postgres) pour orchestrer le pipeline VélibLake.
+# À lancer AVEC le compose principal pour partager le réseau des data stores :
+#   docker compose -f docker-compose.yml -f docker-compose.airflow.yml up -d
+#
+# Le DAG (dags/veliblake_dag.py) importe le package veliblake monté dans /opt/airflow/project.
+x-airflow-common: &airflow-common
+  build:
+    context: .
+    dockerfile: Dockerfile.airflow
+  environment: &airflow-env
+    AIRFLOW__CORE__EXECUTOR: LocalExecutor
+    AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://airflow:airflow@airflow-postgres/airflow
+    AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+    AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION: "true"
+    PYTHONPATH: /opt/airflow/project
+    # --- Config VélibLake : hostnames internes au réseau Docker (pas localhost) ---
+    S3_ENDPOINT_URL: http://localstack:4566
+    AWS_ACCESS_KEY_ID: test
+    AWS_SECRET_ACCESS_KEY: test
+    AWS_DEFAULT_REGION: eu-west-3
+    S3_RAW_BUCKET: raw
+    MYSQL_HOST: mysql
+    MYSQL_PORT: "3306"
+    MYSQL_USER: root
+    MYSQL_PASSWORD: root
+    MYSQL_DATABASE: staging
+    ES_URL: http://elasticsearch:9200
+    ES_CURATED_INDEX: curated_stations
+  volumes:
+    - ./dags:/opt/airflow/dags
+    - ./veliblake:/opt/airflow/project/veliblake
+    - ./models:/opt/airflow/project/models
+    - ./data:/opt/airflow/project/data
+    - airflow_logs:/opt/airflow/logs
+
+services:
+  airflow-postgres:
+    image: postgres:15
+    container_name: veliblake-airflow-postgres
+    environment:
+      POSTGRES_USER: airflow
+      POSTGRES_PASSWORD: airflow
+      POSTGRES_DB: airflow
+    volumes:
+      - airflow_pg:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "airflow"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  airflow-init:
+    <<: *airflow-common
+    container_name: veliblake-airflow-init
+    depends_on:
+      airflow-postgres:
+        condition: service_healthy
+    entrypoint: /bin/bash
+    command:
+      - -c
+      - |
+        airflow db migrate
+        airflow users create --username airflow --password airflow \
+          --firstname a --lastname b --role Admin --email a@b.c || true
+    restart: on-failure
+
+  airflow-webserver:
+    <<: *airflow-common
+    container_name: veliblake-airflow-webserver
+    depends_on:
+      airflow-init:
+        condition: service_completed_successfully
+    command: webserver
+    ports:
+      - "8080:8080"
+    restart: unless-stopped
+
+  airflow-scheduler:
+    <<: *airflow-common
+    container_name: veliblake-airflow-scheduler
+    depends_on:
+      airflow-init:
+        condition: service_completed_successfully
+    command: scheduler
+    restart: unless-stopped
+
+volumes:
+  airflow_pg:
+  airflow_logs:
