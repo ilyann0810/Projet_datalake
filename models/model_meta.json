@@ -1,0 +1,31 @@
+{
+  "features": [
+    "season",
+    "yr",
+    "mnth",
+    "hr",
+    "holiday",
+    "weekday",
+    "workingday",
+    "weathersit",
+    "temp",
+    "atemp",
+    "hum",
+    "windspeed"
+  ],
+  "target": "cnt",
+  "metrics": {
+    "rmse": 124.84427018039314,
+    "mae": 89.72552490234375,
+    "r2": 0.6428384780883789,
+    "n_train": 8645,
+    "n_test": 8734
+  },
+  "weather_defaults": {
+    "temp": 0.5,
+    "atemp": 0.4848,
+    "hum": 0.63,
+    "windspeed": 0.194
+  },
+  "cnt_max": 977
+}
