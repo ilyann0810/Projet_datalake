@@ -1,4 +1,4 @@
-"""DAG Airflow — pipeline VélibLake de bout en bout.
+"""DAG Airflow du pipeline VélibLake.
 
 Orchestre, à intervalle régulier, la chaîne :
     extract (API GBFS) -> raw (S3) -> staging (MySQL) -> curated (Elasticsearch)

@@ -1,6 +1,6 @@
-# VélibLake — rapport technique
+# VélibLake : rapport technique
 
-Ilyann — Data Lakes & Data Integration, EFREI 2025-2026
+Ilyann Mouisset--Ferrara, Data Lakes & Data Integration, EFREI 2025-2026
 Dépôt : https://github.com/ilyann0810/Projet_datalake
 
 ## Le projet
@@ -33,7 +33,7 @@ d'usage d'un système de vélos en libre service sur deux ans (comptages + mét�
 + calendrier). Il se télécharge par une simple URL, sans compte, ce qui rend le
 projet reproductible facilement. Il sert à entraîner le modèle de demande. En
 production on utiliserait plutôt l'historique Vélib que le DAG accumule tout
-seul au fil des runs — j'en reparle dans les limites.
+seul au fil des runs (j'en reparle dans les limites).
 
 ## Architecture du lake
 
@@ -49,8 +49,8 @@ sur `station_id`), les données sont tabulaires : un SGBD relationnel apporte le
 schéma, le typage et la possibilité de valider en SQL. Chaque ligne =
 (station, snapshot) avec les features calculées :
 
-- `fill_ratio` : vélos / capacité. Il dépasse parfois 1 (jusqu'à 1.8 observé) —
-  ce n'est pas un bug, Vélib accepte des vélos au-delà des bornes et la
+- `fill_ratio` : vélos / capacité. Il dépasse parfois 1 (jusqu'à 1.8 observé),
+  et ce n'est pas un bug : Vélib accepte des vélos au-delà des bornes et la
   capacité déclarée n'est pas toujours à jour. Je l'ai gardé tel quel plutôt
   que de le tronquer.
 - `h3_index` : cellule H3 (résolution 9, hexagones d'environ 170 m), pour
@@ -92,10 +92,10 @@ du matin, non. Ce champ est indexé dans ES, donc on peut chercher "les stations
 ## Orchestration Airflow
 
 Le DAG `veliblake_pipeline` enchaîne trois PythonOperator :
-`extract_to_raw` → `raw_to_staging` → `staging_to_curated`, schedulé toutes les
+`extract_to_raw` -> `raw_to_staging` -> `staging_to_curated`, schedulé toutes les
 10 minutes (`catchup=False`, `max_active_runs=1`). Chaque tâche appelle
 directement les fonctions du package `veliblake`, monté dans les conteneurs et
-ajouté au PYTHONPATH — pas de code dupliqué entre le DAG et les scripts.
+ajouté au PYTHONPATH, donc pas de code dupliqué entre le DAG et les scripts.
 
 Le déploiement Airflow (LocalExecutor + Postgres) est dans un compose séparé
 qui rejoint le réseau du compose principal : les tâches parlent aux services
@@ -139,7 +139,7 @@ du journal InnoDB.
    tableaux NumPy par un noyau compilé avec Numba (`@njit`). La compilation JIT
    a lieu au chargement du module (warm-up), pas pendant la mesure ;
 2. l'insertion est un seul `INSERT ... VALUES (...),(...),...` multi-lignes
-   dans une seule transaction — un aller-retour au lieu de N ;
+   dans une seule transaction (un aller-retour au lieu de N) ;
 3. le chargement du modèle et le contexte de demande sont mis en cache
    (`lru_cache`).
 

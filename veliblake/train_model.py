@@ -1,6 +1,6 @@
 """Entraînement du modèle de prédiction de demande (XGBoost).
 
-Source : dataset historique UCI Bike Sharing (data/historical/hour.csv) — la 2e
+Source : dataset historique UCI Bike Sharing (data/historical/hour.csv), la 2e
 source du projet (dataset fichier). Le modèle prédit le nombre de vélos utilisés
 `cnt` en fonction du contexte temporel + météo. Ce signal de demande sert ensuite
 à enrichir la zone curated (flag des stations "à risque" de saturation).

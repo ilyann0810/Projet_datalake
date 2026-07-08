@@ -5,7 +5,7 @@ Charge le modèle XGBoost entraîné et expose deux fonctions :
 - depletion_risk(...)   : score 0-1 par station (réseau chargé + station presque vide).
 
 Le modèle est chargé une seule fois (cache module) pour éviter de relire le
-fichier à chaque appel — utile pour l'API et pour /ingest_fast.
+fichier à chaque appel (utile pour l'API et pour /ingest_fast).
 """
 
 from __future__ import annotations
